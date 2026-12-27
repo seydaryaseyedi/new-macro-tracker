@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کالری‌شمار و ماکروترکر روزانه</title>
+
+  <!-- فونت فارسی Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            brandBg: '#0b1120',
+            brandCard: '#0f172a',
+            brandSurface: '#1e293b',
+            brandEmerald: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.08), transparent 38%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* اسلایدرهای کاملاً چپ‌به‌راست (LTR) برای جلوگیری از معکوس شدن در RTL */
+    input[type="range"] {
+      direction: ltr;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+
+    .modal-pop {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-8 lg:px-10 antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- اعلان سفارشی (Toast) بدون alert() -->
+  <div id="toast" role="status" aria-live="polite"
+    class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border text-sm font-bold flex items-center gap-3 backdrop-blur-md">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-300 shrink-0"></span>
+    <span id="toastText">انجام شد.</span>
+  </div>
+
+  <!-- دروازه ورود خصوصی با کد دسترسی -->
+  <div id="accessGate" class="fixed inset-0 z-40 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="modal-pop w-full max-w-md bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="space-y-2 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+          دسترسی خصوصی کاربران
+        </div>
+        <h2 class="text-2xl font-black text-white">ورود به کالری‌شمار روزانه</h2>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          کد اختصاصی خود را وارد کنید. پس از اولین ورود، دسترسی روی همین دستگاه ذخیره می‌ماند.
+        </p>
+      </div>
+
+      <form id="accessGateForm" class="space-y-4">
+        <div>
+          <label for="accessCodeInput" class="block text-xs font-bold text-slate-300 mb-2">کد</label>
+          <input type="text" id="accessCodeInput" dir="ltr" autocomplete="off" required placeholder="کد"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-2xl px-4 py-3.5 text-center text-base font-black tracking-widest text-white uppercase focus:outline-none transition" />
+        </div>
+        <p id="accessErrorMsg" class="hidden text-xs font-bold text-rose-400 text-center">
+          کد نامعتبر است.
+        </p>
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+          باز کردن سایت
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="max-w-6xl mx-auto space-y-8">
+
+    <!-- هدر اصلی -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div class="space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          ابزار رایگان محاسبه و کنترل تغذیه
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug">
+          کالری‌شمار و ماکروترکر روزانه
+        </h1>
+        <p class="text-slate-400 text-sm leading-relaxed max-w-2xl">
+          بانک جامع غذاهای ایرانی (به ازای ۱۰۰ گرم / میلی‌لیتر)، وعده‌ساز چندانتخابی و محاسبه زنده باقیمانده روزانه
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3.5 shrink-0">
+        <button type="button" id="lockSiteBtn"
+          class="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+          قفل / خروج
+        </button>
+
+        <button type="button" id="copySummaryBtn"
+          class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-sm transition flex items-center gap-2.5 cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          کپی خلاصه امروز
+        </button>
+
+        <button type="button" id="newDayBtn"
+          class="px-6 py-3.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-extrabold text-sm transition flex items-center gap-2.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          روز جدید
+        </button>
+      </div>
+    </header>
+
+    <!-- بخش ۱: تنظیم اهداف روزانه -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+      <div class="px-6 py-5 sm:px-7 sm:py-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80">
+        <div class="flex items-center gap-3.5">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۱</span>
+          <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-extrabold text-white">هدف روزانه کالری و ماکروها</h2>
+            <p id="goalSummaryMini" class="text-xs text-emerald-400 font-semibold" dir="ltr">
+              2500 kcal • 160g P • 280g C • 75g F
+            </p>
+          </div>
+        </div>
+        <button type="button" id="toggleGoalsBtn"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
+          ویرایش هدف
+        </button>
+      </div>
+
+      <div id="goalsBody" class="hidden p-6 sm:p-8 space-y-6">
+        <div>
+          <span class="block text-xs font-bold text-slate-400 mb-3">پیش‌تنظیم‌های سریع</span>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" data-kcal="2500" data-p="160" data-c="280" data-f="75"
+              class="goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer">
+              پیش‌فرض: 2500 / 160P / 280C / 75F
+            </button>
+            <button type="button" data-kcal="3350" data-p="175" data-c="400" data-f="90"
+              class="goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer">
+              فاز حجم: 3350 / 175P / 400C / 90F
+            </button>
+            <button type="button" data-kcal="2000" data-p="165" data-c="190" data-f="60"
+              class="goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer">
+              فاز کات: 2000 / 165P / 190C / 60F
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div>
+            <label for="goalKcal" class="block text-xs font-bold text-slate-300 mb-2">کالری روزانه (kcal)</label>
+            <input type="number" id="goalKcal" min="500" max="10000" value="2500" dir="ltr"
+              class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3.5 text-white font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="goalProtein" class="block text-xs font-bold text-emerald-400 mb-2">پروتئین (g)</label>
+            <input type="number" id="goalProtein" min="10" max="600" value="160" dir="ltr"
+              class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3.5 text-emerald-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="goalCarbs" class="block text-xs font-bold text-sky-400 mb-2">کربوهیدرات (g)</label>
+            <input type="number" id="goalCarbs" min="0" max="1200" value="280" dir="ltr"
+              class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3.5 text-sky-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="goalFat" class="block text-xs font-bold text-amber-400 mb-2">چربی (g)</label>
+            <input type="number" id="goalFat" min="5" max="400" value="75" dir="ltr"
+              class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3.5 text-amber-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" id="saveGoalsBtn"
+            class="px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            ذخیره هدف روزانه
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش ۲: داشبورد زنده باقیمانده -->
+    <section id="dashboardSection" class="sticky top-3 z-30 bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5" id="dashboardCards"></div>
+    </section>
+
+    <!-- بخش ۲.۵: ثبت دستی کالری و ماکرو (قابل مشاهده مستقیم زیر داشبورد) -->
+    <section id="manualEntrySection" class="bg-slate-900/95 border-2 border-emerald-500/60 rounded-3xl p-6 sm:p-7 shadow-2xl shadow-emerald-500/10 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 text-lg font-black shadow-md shadow-emerald-500/20">＋</span>
+          <div class="space-y-0.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-white">➕ ثبت دستی کالری و ماکرو</h2>
+            <p class="text-xs text-slate-400">برای غذاهای بیرون‌بر، خانگی یا دستورپخت‌هایی که در لیست نیستند</p>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+          ذخیره آنی در امروز
+        </span>
+      </div>
+
+      <form id="manualEntryForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label for="manualName" class="block text-xs font-bold text-slate-300 mb-1.5">نام غذا (اختیاری)</label>
+            <input type="text" id="manualName" placeholder="مثلاً: پیتزا خانگی"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="manualKcal" class="block text-xs font-bold text-white mb-1.5">کالری (kcal) *</label>
+            <input type="number" id="manualKcal" min="1" max="10000" step="1" required placeholder="450" dir="ltr"
+              class="w-full bg-slate-950/90 border border-emerald-500/40 rounded-xl px-3.5 py-3 text-sm font-extrabold text-white text-center placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition" />
+          </div>
+          <div>
+            <label for="manualProtein" class="block text-xs font-bold text-emerald-400 mb-1.5">پروتئین (g)</label>
+            <input type="number" id="manualProtein" min="0" max="500" step="0.5" placeholder="0" dir="ltr"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-emerald-300 text-center placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="manualCarbs" class="block text-xs font-bold text-sky-400 mb-1.5">کربوهیدرات (g)</label>
+            <input type="number" id="manualCarbs" min="0" max="1000" step="0.5" placeholder="0" dir="ltr"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-sky-300 text-center placeholder-slate-600 focus:outline-none focus:border-sky-400 transition" />
+          </div>
+          <div>
+            <label for="manualFat" class="block text-xs font-bold text-amber-400 mb-1.5">چربی (g)</label>
+            <input type="number" id="manualFat" min="0" max="500" step="0.5" placeholder="0" dir="ltr"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-amber-300 text-center placeholder-slate-600 focus:outline-none focus:border-amber-400 transition" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p class="text-[11px] text-slate-400">فقط کالری الزامی است؛ ماکروهای خالی به‌صورت صفر ثبت می‌شوند.</p>
+          <button type="submit" id="manualAddBtn"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            افزودن به گزارش امروز
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- بخش ۳: بانک کامل غذا + وعده‌ساز چندانتخابی -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+      <!-- ستون راست: جست‌وجو، فیلتر ۲۵ دسته‌بندی و لیست غذاها -->
+      <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۲</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">انتخاب غذاها (چندانتخابی)</h2>
+          </div>
+          <span id="foodCountBadge" class="text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+            ۰ مورد
+          </span>
+        </div>
+
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+          </svg>
+          <input type="text" id="searchInput" placeholder="جست‌وجو در همه غذاها... (مثلاً: تخم‌مرغ، موز، سنگک، سینه مرغ، قورمه، وی)"
+            class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl pr-11 pl-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+        </div>
+
+        <div id="categoryPills" class="flex gap-2 overflow-x-auto pb-3 pt-0.5"></div>
+
+        <div id="foodList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[580px] overflow-y-auto pl-1.5 pr-0.5"></div>
+      </section>
+
+      <!-- ستون چپ: سبد وعده در حال ساخت -->
+      <section class="lg:col-span-5 bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6 lg:sticky lg:top-40">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-extrabold text-white">وعده در حال ساخت</h2>
+            <p class="text-xs text-slate-400 leading-relaxed">مقدار را با عدد، دکمه‌های +/− یا اسلایدر تنظیم کنید</p>
+          </div>
+          <span id="trayCountBadge" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-extrabold shrink-0">۰ قلم</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="mealLabelSelect" class="block text-xs font-bold text-slate-300 mb-2">نوع وعده</label>
+            <select id="mealLabelSelect"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-emerald-500 transition">
+              <option value="صبحانه">صبحانه</option>
+              <option value="ناهار" selected>ناهار</option>
+              <option value="شام">شام</option>
+              <option value="میان‌وعده">میان‌وعده</option>
+              <option value="قبل/بعد تمرین">قبل/بعد تمرین</option>
+            </select>
+          </div>
+          <div>
+            <label for="mealCustomName" class="block text-xs font-bold text-slate-300 mb-2">نام دلخواه (اختیاری)</label>
+            <input type="text" id="mealCustomName" placeholder="مثلاً: ناهار باشگاه"
+              class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+        </div>
+
+        <div id="trayItems" class="space-y-4 max-h-[380px] overflow-y-auto pl-1.5 pr-0.5"></div>
+
+        <!-- جمع کل وعده -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="text-xs text-slate-400 font-semibold">جمع این وعده:</div>
+          <div class="grid grid-cols-4 gap-2.5 text-center">
+            <div class="bg-slate-900 rounded-xl py-2.5 px-1.5 border border-slate-800 space-y-1">
+              <div class="text-[10px] text-slate-400">کالری</div>
+              <div id="trayKcal" class="text-sm font-black text-white" dir="ltr">0</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl py-2.5 px-1.5 border border-slate-800 space-y-1">
+              <div class="text-[10px] text-slate-400">پروتئین</div>
+              <div id="trayProtein" class="text-sm font-black text-emerald-400" dir="ltr">0g</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl py-2.5 px-1.5 border border-slate-800 space-y-1">
+              <div class="text-[10px] text-slate-400">کرب</div>
+              <div id="trayCarbs" class="text-sm font-black text-sky-300" dir="ltr">0g</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl py-2.5 px-1.5 border border-slate-800 space-y-1">
+              <div class="text-[10px] text-slate-400">چربی</div>
+              <div id="trayFat" class="text-sm font-black text-amber-300" dir="ltr">0g</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="addMealBtn"
+          class="w-full py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+          افزودن وعده به گزارش امروز
+        </button>
+      </section>
+    </div>
+
+    <!-- بخش ۴: لیست وعده‌های ثبت‌شده امروز -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۳</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">وعده‌های ثبت‌شده امروز</h2>
+        </div>
+        <span id="loggedMealsCount" class="text-xs font-bold text-slate-400">۰ وعده ثبت شده</span>
+      </div>
+
+      <div id="loggedMealsList" class="space-y-4"></div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 py-5 leading-relaxed">
+      اطلاعات هدف و وعده‌های شما به‌صورت خودکار در حافظه مرورگر همین دستگاه ذخیره می‌شوند.
+    </footer>
+  </div>
+
+  <!-- مودال تأیید «روز جدید» -->
+  <div id="newDayModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="modal-pop bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl p-6 sm:p-7 space-y-6">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="text-lg font-extrabold text-white">شروع روز جدید؟</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            همه وعده‌های ثبت‌شده امروز پاک می‌شوند، اما <strong class="text-emerald-400">هدف روزانه کالری و ماکروهای شما حفظ خواهد شد</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button" id="confirmNewDayBtn"
+          class="flex-1 py-3.5 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition cursor-pointer">
+          بله، پاک کن
+        </button>
+        <button type="button" id="cancelNewDayBtn"
+          class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition cursor-pointer">
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // دروازه ورود با کد (بررسی روی سرور؛ مشترک با کالری‌شمار)
+      // =========================================================================
+      const GATE_API = "https://coach-gate.seydaryaseyedi.workers.dev"; // آدرس Worker شما، بدون / در آخر
+      const AUTH_KEY = 'coach_gate_auth_v1';
+      const DEV_KEY = 'coach_gate_dev_v1';
+
+      const accessGate = document.getElementById('accessGate');
+      const accessGateForm = document.getElementById('accessGateForm');
+      const accessCodeInput = document.getElementById('accessCodeInput');
+      const accessErrorMsg = document.getElementById('accessErrorMsg');
+      const lockSiteBtn = document.getElementById('lockSiteBtn');
+      const accessSubmitBtn = accessGateForm ? accessGateForm.querySelector('button[type="submit"]') : null;
+
+      function normalizeAccessCode(value) {
+        return String(value || '')
+          .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+          .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '');
+      }
+
+      function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* نادیده گرفتن خطای حافظه */ } }
+      function lsDel(k) { try { localStorage.removeItem(k); } catch { /* نادیده گرفتن خطای حافظه */ } }
+
+      function getDeviceId() {
+        const d = lsGet(DEV_KEY);
+        if (d && /^[A-Za-z0-9-]{8,64}$/.test(d)) return d;
+        const n = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        lsSet(DEV_KEY, n);
+        return n;
+      }
+
+      function getAuth() {
+        try {
+          const a = JSON.parse(lsGet(AUTH_KEY) || 'null');
+          return a && a.c && a.d ? a : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function callGate(path, body) {
+        const ctl = window.AbortController ? new AbortController() : null;
+        const timer = setTimeout(() => { if (ctl) ctl.abort(); }, 12000);
+        return fetch(GATE_API + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctl ? ctl.signal : undefined
+        })
+          .then(r => r.json().then(data => ({ status: r.status, data })))
+          .finally(() => clearTimeout(timer));
+      }
+
+      function setGateState(isUnlocked) {
+        if (!accessGate) return;
+        accessGate.classList.toggle('hidden', isUnlocked);
+        document.body.classList.toggle('overflow-hidden', !isUnlocked);
+      }
+
+      function showGateError(msg) {
+        if (!accessErrorMsg) return;
+        accessErrorMsg.textContent = msg;
+        accessErrorMsg.classList.remove('hidden');
+      }
+
+      function checkSavedAccess() {
+        const auth = getAuth();
+        if (!auth) { setGateState(false); return; }
+        setGateState(true);
+        // بررسی پس‌زمینه: فقط پاسخ قطعی «نه» سرور صفحه را قفل می‌کند؛ آفلاین بودن مشکلی ایجاد نمی‌کند
+        callGate('/verify', { code: auth.c, device: auth.d }).then(x => {
+          if (x.status === 200 && x.data && x.data.ok === false) {
+            lsDel(AUTH_KEY);
+            setGateState(false);
+            const r = x.data.reason;
+            if (r === 'expired') showGateError('دسترسی شما منقضی شده است.');
+            else if (r === 'revoked') showGateError('دسترسی شما غیرفعال شده است.');
+          }
+        }).catch(() => {});
+      }
+
+      let gateBusy = false;
+      if (accessGateForm) {
+        accessGateForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (gateBusy) return; // جلوگیری از دابل‌کلیک
+          const normalized = normalizeAccessCode(accessCodeInput.value);
+          if (!normalized) { showGateError('کد را وارد کنید.'); return; }
+          gateBusy = true;
+          if (accessSubmitBtn) accessSubmitBtn.disabled = true;
+          accessErrorMsg.classList.add('hidden');
+          const dev = getDeviceId();
+          callGate('/redeem', { code: normalized, device: dev }).then(x => {
+            if (x.data && x.data.ok) {
+              lsSet(AUTH_KEY, JSON.stringify({ c: normalized, d: dev }));
+              accessCodeInput.value = '';
+              setGateState(true);
+              showToast('دسترسی شما با موفقیت فعال شد.');
+            } else if (x.data && x.data.reason === 'used') {
+              showGateError('این کد قبلاً استفاده شده است.');
+            } else if (x.data && x.data.reason === 'expired') {
+              showGateError('دسترسی شما منقضی شده است.');
+            } else if (x.data && x.data.reason === 'revoked') {
+              showGateError('دسترسی شما غیرفعال شده است.');
+            } else if (x.data && x.data.reason === 'rate') {
+              showGateError('تلاش‌های زیاد. چند دقیقه بعد دوباره امتحان کنید.');
+            } else if (x.data && x.data.reason === 'invalid') {
+              showGateError('کد نامعتبر است.');
+            } else {
+              showGateError('خطایی رخ داد. دوباره تلاش کنید.');
+            }
+          }).catch(() => {
+            showGateError('اتصال برقرار نشد. دوباره تلاش کنید.');
+          }).finally(() => {
+            gateBusy = false;
+            if (accessSubmitBtn) accessSubmitBtn.disabled = false;
+          });
+        });
+      }
+
+      if (lockSiteBtn) {
+        lockSiteBtn.addEventListener('click', () => {
+          lsDel(AUTH_KEY); // کد روی سرور «سوخته» می‌ماند؛ فقط ورود این دستگاه پاک می‌شود
+          if (accessCodeInput) accessCodeInput.value = '';
+          if (accessErrorMsg) accessErrorMsg.classList.add('hidden');
+          setGateState(false);
+          showToast('صفحه قفل شد.');
+        });
+      }
+
+      checkSavedAccess();
+
+      // =========================================================================
+      // دسته‌بندی‌های ۱ تا ۲۵
+      // =========================================================================
+      const CATEGORIES = {
+        0: 'همه',
+        1: 'نان‌ها',
+        2: 'غلات و نشاسته',
+        3: 'برنج و پلوها',
+        4: 'دسرهای سنتی',
+        5: 'حلیم',
+        6: 'آش، سوپ و آبگوشت',
+        7: 'خورش‌ها',
+        8: 'کوکو، خوراک و غذاهای خانگی',
+        9: 'گوشت و کباب‌ها',
+        10: 'مرغ و ماکیان',
+        11: 'ماهی و دریایی',
+        12: 'تخم‌مرغ',
+        13: 'لبنیات',
+        14: 'روغن و کره',
+        15: 'حبوبات',
+        16: 'آجیل و مغزها',
+        17: 'سبزیجات و سالاد',
+        18: 'فست‌فود و غذاهای آماده',
+        19: 'تنقلات',
+        20: 'میوه‌ها',
+        21: 'خشکبار و شیرین‌کننده‌ها',
+        22: 'شیرینی و دسر',
+        23: 'نوشیدنی‌ها',
+        24: 'سس، چاشنی و ادویه',
+        25: 'مکمل و پروتئین گیاهی',
+      };
+
+      // =========================================================================
+      // بانک کامل غذاهای ایرانی (به ازای ۱۰۰ گرم / ۱۰۰ میلی‌لیتر)
+      // قالب: name|catId|kcal|protein|carbs|fat|note
+      // =========================================================================
+      const RAW_FOODS = `
+نان سنگک|1|255|8.5|52|1.2|هر نان ≈ ۳۰۰ تا ۴۰۰ گرم
+نان بربری|1|270|9|54|2|هر نان ≈ ۲۵۰–۳۰۰ گرم
+نان لواش|1|270|9|56|1|هر برگ ≈ ۴۰ تا ۸۰ گرم
+نان تافتون|1|265|9|54|1.5|هر نان ≈ ۱۰۰ تا ۱۵۰ گرم
+نان جو|1|250|9|50|1.5|
+نان سبوس‌دار|1|245|10|45|3|
+نان تست سفید|1|265|9|49|3.2|هر برش ≈ ۳۰ گرم
+نان تست گندم کامل|1|250|12|43|3.5|هر برش ≈ ۳۰ گرم
+نان باگت / فانتزی|1|265|9|55|1|
+نان همبرگر|1|275|9|50|4.5|هر عدد ≈ ۶۰ گرم
+برنج سفید (خام)|2|350|7|79|0.6|خام
+برنج سفید (پخته، ساده)|2|130|2.7|29|0.3|آبکش بدون روغن
+برنج قهوه‌ای (پخته)|2|125|2.7|26|1|
+ماکارونی (خام)|2|355|12.5|73|1.5|خام
+ماکارونی (پخته)|2|155|5.8|31|0.9|پخته ساده
+جو دوسر (خام)|2|380|13.5|66|7|خام
+جو دوسر (پخته با آب)|2|70|2.5|12|1.5|
+کینوا (پخته)|2|120|4.4|21|1.9|
+بلغور گندم (پخته)|2|85|3|17.5|0.2|
+جو پرک (خام)|2|355|10|77|1.2|خام
+ذرت بوداده (بدون روغن)|2|385|13|78|4.5|فیبر بالا
+کورن‌فلکس|2|365|7|84|0.4|
+گرانولا|2|475|10|64|20|
+آرد گندم سفید|2|355|10|76|1|
+آرد گندم کامل|2|350|13|70|2.5|
+نشاسته ذرت|2|365|0.3|91|0.1|
+چلو (برنج آبکش با کره)|3|165|3|31|3.5|هر پرس ≈ ۲۵۰ تا ۳۰۰ گرم
+کته|3|150|3|29|2.5|
+ته‌دیگ برنجی|3|265|4|42|9|
+ته‌دیگ سیب‌زمینی|3|205|2.5|24|11|
+ته‌دیگ نان لواش|3|320|8|45|12|
+سبزی‌پلو (ساده)|3|155|3.5|28|3.5|
+باقالی‌پلو (بدون گوشت)|3|165|4|27|4.5|
+باقالی‌پلو با ماهیچه|3|195|10|21|8|
+زرشک‌پلو با مرغ|3|175|9|23|5|مرغ بدون پوست
+آلبالوپلو با مرغ|3|170|9|24|4.5|
+عدس‌پلو با گوشت|3|180|6|29|4.5|با کشمش و خرما
+لوبیاپلو با گوشت|3|160|7|22|5|
+شویدپلو با ماهی|3|165|11|21|4|
+کلم‌پلو با گوشت|3|160|6|23|5|
+استانبولی‌پلو|3|165|6|25|4.5|
+مرصع‌پلو با مرغ|3|205|9|27|7|
+رشته‌پلو|3|170|3|30|4|
+ماکارونی ایرانی با گوشت|3|185|8|25|6|
+ته‌چین مرغ|3|195|11|20|8|
+ته‌چین اسفناج|3|185|9|19|8|
+شیر برنج|4|130|3.5|21|3.5|
+فرنی|4|140|3.5|22|4.5|
+شله‌زرد|4|155|1.5|34|1.5|
+حلیم (گندم و گوشت)|5|160|8|18|6|با شکر و کره
+آش رشته|6|85|4|11|2.5|
+آش جو|6|80|4|12|1.8|
+آش دوغ|6|65|3|8|2.5|
+آش شله‌قلمکار|6|95|4.5|13|3|
+سوپ جو|6|60|3|8|1.5|
+سوپ مرغ و سبزیجات|6|40|3|4.5|1|
+سوپ قارچ خامه‌ای|6|75|1.5|6|5|
+عدسی|6|100|6|14|2.5|
+آبگوشت (دیزی)|6|115|8|9|5|گوشت، نخود، لوبیا و سیب‌زمینی
+آبگوشت بزباش|6|130|9|8|7|
+ماست و خیار|6|55|3|5|2.5|
+قورمه‌سبزی|7|120|8|6|7|خورشت بدون برنج
+قیمه (لپه و گوشت)|7|120|8|7|7|بدون سیب‌زمینی سرخ‌شده
+قیمه بادمجان|7|130|8|7|8|
+فسنجان|7|215|10|10|15|چربی بالا به‌خاطر گردو
+خورش کرفس|7|90|7|4|5|
+خورش بامیه|7|95|7|5|5.5|
+خورش بادمجان|7|110|7|5|7|
+خورش کدو|7|95|6|5|6|
+خورش آلو اسفناج|7|105|7|8|5|
+خورش به|7|125|8|12|5|
+خورش ریواس|7|90|6|6|4.5|
+خورش آلو مسما با مرغ|7|135|9|9|7|
+خورش هویج|7|105|6|9|5|
+خورش لوبیا سبز|7|100|7|6|5.5|
+کوکو سبزی|8|160|9|6|11|
+کوکو سیب‌زمینی|8|195|6|18|11|
+کوکو بادمجان|8|150|5|8|11|
+میرزا قاسمی|8|135|5|8|9|
+کشک بادمجان|8|135|4|7|10|
+حلیم بادمجان|8|120|5|7|8|
+بورانی اسفناج|8|65|4|5|3.5|
+بورانی بادمجان|8|70|3|7|3.5|
+دلمه برگ مو|8|140|4.5|18|5.5|
+دلمه فلفل دلمه‌ای|8|105|5.5|12|4|
+دلمه بادمجان|8|105|5|10|5|
+کتلت (گوشت و سیب‌زمینی)|8|210|12|14|12|سرخ‌شده؛ هر عدد ≈ ۴۰ تا ۶۰ گرم
+شامی|8|185|14|12|9|
+کوفته تبریزی|8|150|10|9|8|
+خوراک لوبیا (لوبیا چیتی با سس)|8|120|7|16|3|
+املت گوجه‌فرنگی|8|140|8|5|10|
+خاگینه|8|155|9|3|12|
+نیمرو (با روغن)|8|190|13|1|15|هر تخم‌مرغ نیمرو ≈ ۶۰ گرم
+پیراشکی (سرخ‌شده)|8|275|7|30|14|
+کله‌پاچه|8|180|18|0.5|12|
+سیرابی شیردان (پخته)|8|95|12|1|5|
+جگر گوسفند (کبابی)|9|165|25|2.5|6|
+دل و قلوه گوسفندی (پخته)|9|150|24|1|5.5|
+زبان گاو (پخته)|9|225|18|0|17|
+کباب کوبیده|9|245|18|2|18|هر سیخ ≈ ۸۰ تا ۱۰۰ گرم (پخته)
+کباب برگ|9|185|27|1|8|
+کباب بختیاری|9|205|26|1|11|
+جوجه‌کباب (سینه)|9|160|30|1|4|بدون پوست؛ پخته
+جوجه‌کباب (ران بدون استخوان)|9|195|26|1.5|9.5|پخته
+شیشلیک|9|215|26|0|12|
+چنجه|9|200|27|0.5|10|
+دنده بره (کبابی)|9|290|25|0|21|
+ماهیچه گوسفند (پخته)|9|215|29|0|11|
+ران گوسفند (خام)|9|190|20|0|12|خام
+گوشت گوسفند چرخ‌کرده (خام)|9|250|17|0|20|خام
+گوشت گاو چرخ‌کرده ۱۰٪ چربی (خام)|9|170|20|0|10|خام
+گوشت گاو چرخ‌کرده ۲۰٪ چربی (خام)|9|250|17|0|20|خام
+گوشت گاو بدون چربی (خام)|9|130|21|0|5|خام؛ فیله/ران
+فیله گاو (پخته/کبابی)|9|190|28|0|8.5|
+استیک راسته (پخته)|9|230|26|0|14|
+گوشت گوساله (خام)|9|110|20|0|3|خام
+گوشت شتر (خام)|9|125|20|0|5|خام
+سینه مرغ (خام، بدون پوست)|10|115|22.5|0|2.6|خام
+سینه مرغ (پخته، بدون پوست)|10|165|31|0|3.6|پخته
+ران مرغ بدون پوست (خام)|10|120|19|0|5|خام
+ران مرغ بدون پوست (پخته)|10|190|26|0|9.5|پخته
+ران مرغ با پوست (پخته)|10|230|24|0|15|پخته
+بال مرغ با پوست (پخته)|10|280|27|0|19|پخته
+مرغ کامل بدون پوست (پخته)|10|170|27|0|7|پخته
+سینه بوقلمون (پخته)|10|135|30|0|1.5|
+جگر مرغ (پخته)|10|165|25|1|6.5|
+سنگدان مرغ (پخته)|10|135|27|0|3|
+مرغ سوخاری|10|290|20|12|18|سرخ‌شده با پوشش آرد
+ناگت مرغ|10|295|15|18|18|
+ماهی قزل‌آلا (خام)|11|140|20|0|6.5|خام
+ماهی قزل‌آلا (پخته)|11|185|26|0|9|پخته
+سالمون پرورشی (خام)|11|205|20|0|13.5|خام
+سالمون (پخته)|11|200|22|0|12|پخته
+ماهی سفید دریای خزر (خام)|11|100|19|0|2.5|خام
+ماهی سفید دریای خزر (پخته)|11|135|24|0|4|پخته
+ماهی هوور (خام)|11|105|22|0|2|خام
+ماهی تیلاپیا (پخته)|11|130|26|0|2.7|
+ماهی سرخ‌شده با آرد|11|225|21|6|13|
+میگو (خام)|11|85|20|0.2|0.3|خام
+میگو (پخته)|11|100|24|0.2|0.3|
+تن ماهی کنسروی در آب|11|110|25|0|1|آبکش‌شده
+تن ماهی کنسروی در روغن|11|190|24|0|10|آبکش‌شده
+ساردین کنسروی در روغن|11|205|25|0|11.5|
+خاویار|11|265|25|4|16.5|
+تخم‌مرغ کامل (خام)|12|143|12.6|0.7|9.5|هر عدد بزرگ ≈ ۵۰ گرم
+تخم‌مرغ آب‌پز|12|155|13|1.1|11|هر عدد ≈ ۵۰ گرم
+سفیده تخم‌مرغ|12|52|11|0.7|0.2|هر عدد ≈ ۳۳ گرم
+زرده تخم‌مرغ|12|322|16|3.6|27|هر عدد ≈ ۱۷ گرم
+تخم‌بلدرچین|12|158|13|0.4|11|هر عدد ≈ ۹ گرم
+شیر کامل|13|61|3.2|4.8|3.3|۱۰۰ میلی‌لیتر؛ هر لیوان ≈ ۲۰۰ میلی‌لیتر
+شیر نیم‌چرب (۲٪)|13|50|3.4|4.8|2|۱۰۰ میلی‌لیتر
+شیر کم‌چرب (۱٪)|13|42|3.4|5|1|۱۰۰ میلی‌لیتر
+شیر بدون چربی|13|34|3.4|5|0.1|۱۰۰ میلی‌لیتر
+ماست کامل (پرچرب)|13|61|3.5|4.7|3.3|هر کاسه ≈ ۱۵۰ تا ۲۰۰ گرم
+ماست کم‌چرب|13|50|4|5.5|1.5|
+ماست یونانی بدون چربی|13|59|10|3.6|0.4|
+ماست یونانی ۲٪ چربی|13|75|10|4|2|
+ماست چکیده (کیسه‌ای)|13|110|7|5|7|
+ماست موسیر|13|70|3|8|3|
+دوغ ساده|13|25|1.7|2.5|1|۱۰۰ میلی‌لیتر؛ هر لیوان ≈ ۲۵۰ میلی‌لیتر
+کفیر|13|50|3.5|4.5|2|۱۰۰ میلی‌لیتر
+کشک مایع|13|90|5|7|4.5|
+پنیر لیقوان|13|280|18|2|22|
+پنیر سفید ایرانی (فتا)|13|265|14|4|21|هر لقمه ≈ ۳۰ گرم
+پنیر خامه‌ای|13|340|6|4|33|
+پنیر پیتزا (موتزارلا)|13|300|22|2.2|22|
+پنیر چدار / گودا|13|400|25|1.3|33|
+پنیر کوتیج|13|98|11|3.4|4.3|
+پنیر پارمزان|13|430|38|4|29|
+پنیر ورقه‌ای|13|300|20|3|23|هر ورق ≈ ۲۰ گرم
+پنیر کم‌چرب (لایت)|13|140|17|4|6|
+سرشیر|13|335|2|3|35|
+خامه (۳۰٪ چربی)|13|290|2.2|3|30|
+خامه صبحانه (۳۵٪ چربی)|13|345|2|3|36|
+کره|14|717|0.9|0.1|81|هر قاشق غذاخوری ≈ ۱۴ گرم
+بستنی وانیلی|13|207|3.5|24|11|
+بستنی سنتی (زعفرانی)|13|223|4|27|11|
+شیر کاکائو|13|84|3.3|11|3|۱۰۰ میلی‌لیتر
+عدس (خام)|15|350|25|60|1.1|خام
+عدس (پخته)|15|120|9|20|0.4|پخته
+لوبیا چیتی (خام)|15|343|21|62|1.2|خام
+لوبیا چیتی (پخته)|15|140|9|25|0.5|پخته
+لوبیا قرمز (پخته)|15|130|8.7|22.8|0.5|پخته
+لوبیا سفید (پخته)|15|143|9.7|25|0.5|پخته
+لوبیا چشم‌بلبلی (پخته)|15|119|7.7|21|0.5|پخته
+نخود (خام)|15|375|19|61|6|خام
+نخود (پخته)|15|167|8.9|27|2.6|پخته
+باقالی (پخته)|15|115|8|20|0.4|پخته
+ماش (پخته)|15|105|7|19|0.4|پخته
+لپه (پخته)|15|121|8.3|21|0.4|پخته
+سویا (پخته)|15|175|17|10|9|پخته
+حمص (هوموس)|15|175|8|14|10|
+نخودچی (بوداده)|16|366|20|58|6|
+خیار|17|15|0.7|3.6|0.1|هر عدد متوسط ≈ ۱۰۰ گرم
+گوجه‌فرنگی|17|18|0.9|3.9|0.2|هر عدد متوسط ≈ ۱۲۰ گرم
+هویج (خام)|17|41|0.9|10|0.2|هر عدد ≈ ۶۰ گرم
+کاهو|17|15|1.4|2.9|0.2|
+کلم سفید|17|25|1.3|5.8|0.1|
+کلم قرمز|17|31|1.4|7.4|0.2|
+بروکلی|17|34|2.8|7|0.4|
+گل‌کلم|17|25|1.9|5|0.3|
+اسفناج|17|23|2.9|3.6|0.4|
+پیاز|17|40|1.1|9.3|0.1|هر عدد متوسط ≈ ۱۱۰ گرم
+پیاز داغ|17|320|2|24|24|سرخ‌شده با روغن
+سیر|17|149|6.4|33|0.5|هر حبه ≈ ۳ گرم
+فلفل دلمه‌ای|17|31|1|6|0.3|
+بادمجان (خام)|17|25|1|6|0.2|
+کدو سبز|17|17|1.2|3.1|0.3|
+کدو حلوایی|17|26|1|6.5|0.1|
+قارچ|17|22|3.1|3.3|0.3|
+ذرت شیرین (پخته)|17|96|3.4|21|1.5|
+نخود فرنگی|17|81|5.4|14|0.4|
+لوبیا سبز|17|31|1.8|7|0.2|
+کرفس|17|14|0.7|3|0.2|
+تربچه / ترب|17|16|0.7|3.4|0.1|
+چغندر (پخته)|17|44|1.7|10|0.2|
+شلغم|17|28|0.9|6.4|0.1|
+بامیه|17|33|1.9|7|0.2|
+ریواس|17|21|0.9|4.5|0.2|
+سیب‌زمینی (خام)|17|77|2|17|0.1|هر عدد متوسط ≈ ۱۵۰ گرم
+سیب‌زمینی آب‌پز|17|87|1.9|20|0.1|
+سیب‌زمینی تنوری|17|93|2.5|21|0.1|
+سیب‌زمینی سرخ‌کرده|18|313|3.4|41|15|
+چیپس سیب‌زمینی|19|535|7|53|35|
+سیب‌زمینی شیرین (پخته)|17|90|2|21|0.2|
+سبزی خوردن (مخلوط)|17|30|3|4|0.5|
+جعفری|17|36|3|6.3|0.8|
+گشنیز|17|23|2.1|3.7|0.5|
+شوید|17|43|3.5|7|1.1|
+نعناع|17|44|3.3|8|0.7|
+ریحان|17|23|3.2|2.7|0.6|
+تره / پیازچه|17|32|1.8|7.3|0.2|
+آووکادو|17|160|2|8.5|15|
+زیتون سبز|17|145|1|4|15|
+زیتون سیاه|17|115|0.8|6|11|
+خیارشور|17|12|0.5|2.3|0.2|
+ترشی مخلوط (لیته)|17|20|1|4|0.2|
+سالاد شیرازی|17|45|1|5|2.5|با روغن زیتون و آبلیمو
+سالاد فصل (بدون سس)|17|20|1.2|3.5|0.3|
+سالاد الویه|17|250|8|12|19|
+سالاد کلم با سس|17|122|1.5|10|8.5|
+سیب|20|52|0.3|14|0.2|هر عدد متوسط ≈ ۱۸۰ گرم
+گلابی|20|57|0.4|15|0.1|
+موز|20|89|1.1|23|0.3|هر عدد متوسط (بدون پوست) ≈ ۱۰۰ گرم
+پرتقال|20|47|0.9|12|0.1|هر عدد متوسط ≈ ۱۳۰ گرم
+نارنگی|20|53|0.8|13|0.3|
+لیمو ترش|20|29|1.1|9|0.3|
+گریپ‌فروت|20|42|0.8|11|0.1|
+انگور|20|69|0.7|18|0.2|
+هندوانه|20|30|0.6|7.6|0.2|
+خربزه / طالبی / گرمک|20|34|0.8|8.2|0.2|
+هلو|20|39|0.9|10|0.3|
+شلیل|20|44|1|11|0.3|
+زردآلو|20|48|1.4|11|0.4|
+آلو|20|46|0.7|11|0.3|
+گوجه‌سبز|20|45|0.7|11|0.3|
+گیلاس|20|63|1.1|16|0.2|
+آلبالو|20|50|1|12|0.3|
+توت‌فرنگی|20|32|0.7|7.7|0.3|
+شاه‌توت (تازه)|20|43|1.4|10|0.4|
+بلوبری|20|57|0.7|14|0.3|
+انجیر تازه|20|74|0.8|19|0.3|
+انار (دانه)|20|83|1.7|19|1.2|
+خرمالو|20|70|0.6|19|0.2|
+کیوی|20|61|1.1|15|0.5|
+آناناس|20|50|0.5|13|0.1|
+انبه|20|60|0.8|15|0.4|
+پاپایا|20|43|0.5|11|0.3|
+به|20|57|0.4|15|0.1|
+نارگیل تازه|20|354|3.3|15|33|
+خرما (مضافتی)|21|282|2.5|75|0.4|هر عدد ≈ ۱۰ گرم
+کشمش|21|299|3.1|79|0.5|
+انجیر خشک|21|249|3.3|64|0.9|
+برگه زردآلو|21|241|3.4|63|0.5|
+برگه آلو|21|240|2.2|64|0.4|
+توت خشک|21|325|12|64|3|
+لواشک|21|300|1|72|0.5|
+عسل|21|304|0.3|82|0|هر قاشق غذاخوری ≈ ۲۱ گرم
+مربا|21|250|0.4|65|0.1|
+شیره انگور|21|290|0.5|72|0.1|
+شیره خرما|21|290|1|72|0.2|
+شکر / قند / نبات|21|387|0|100|0|هر حبه قند ≈ ۴ گرم
+بادام|16|579|21|22|50|۱۰ عدد ≈ ۱۲ گرم
+گردو|16|654|15|14|65|هر مغز ≈ ۵ گرم
+پسته|16|560|20|28|45|
+فندق|16|628|15|17|61|
+بادام‌زمینی|16|567|26|16|49|
+بادام هندی|16|553|18|30|44|
+تخمه آفتابگردان|16|584|21|20|51|
+تخمه کدو|16|559|30|11|49|
+تخمه هندوانه|16|557|28|15|47|
+کنجد|16|573|18|23|50|
+تخم کتان|16|534|18|29|42|
+تخم چیا|16|486|17|42|31|
+نارگیل خشک (رنده‌شده)|16|660|7|24|65|
+آجیل مخلوط شور|16|600|20|18|52|
+کره بادام‌زمینی|16|588|25|20|50|هر قاشق غذاخوری ≈ ۱۶ گرم
+ارده|16|595|17|21|54|
+حلوا (آرد و شکر و روغن)|22|470|3|62|24|
+حلوا ارده|22|520|12|52|30|
+سوهان|22|485|8|60|24|
+گز|22|440|6|72|14|
+باقلوا|22|430|6|48|24|
+نان برنجی|22|460|6|60|22|
+نان نخودچی|22|450|8|60|20|
+کلوچه (خرمایی)|22|400|5|62|15|
+قطاب|22|380|5|48|19|
+زولبیا و بامیه|22|395|3|58|17|
+رشته خشکار|22|380|5|70|9|
+پشمک|22|390|1|80|7.5|
+پولکی|22|385|0.5|95|0|
+فالوده|22|110|1|26|0.2|
+شیرینی خامه‌ای|22|360|5|38|21|
+کیک ساده|22|360|5|50|16|
+کیک شکلاتی|22|390|5|52|18|
+کیک یزدی|22|340|5|48|14|
+کروسان|22|406|8|45|21|
+دونات|22|420|5|50|22|
+بیسکویت ساده|22|430|7|70|13|
+بیسکویت شکلاتی|22|480|6|65|22|
+بیسکویت دایجستیو|22|470|7|67|19|
+ویفر شکلاتی|22|520|5|65|27|
+کراکر|22|440|9|65|16|
+کوکی شکلات‌چیپسی|22|495|5|65|24|
+شکلات تلخ (۷۰٪)|22|598|8|46|43|
+شکلات شیری|22|535|7|59|30|
+پودر کاکائو|22|228|20|58|14|فیبر بالا
+شکلات صبحانه (نوتلا)|22|540|6|58|31|
+پاستیل و ژله‌ای|22|335|6|77|0.1|
+آب‌نبات|22|390|0|98|0|
+ژله دسر آماده|22|58|1.5|13|0|
+آب|23|0|0|0|0|۱۰۰ میلی‌لیتر
+چای (دم‌کرده، بدون شکر)|23|1|0|0.3|0|۱۰۰ میلی‌لیتر
+چای کرک (با شیر و شکر)|23|60|2|9|2|۱۰۰ میلی‌لیتر
+قهوه (بدون شکر)|23|1|0.1|0|0|۱۰۰ میلی‌لیتر
+نسکافه ۳ در ۱ (پودر)|23|420|3|75|12|۱۰۰ گرم پودر؛ هر ساشه ≈ ۱۸ گرم
+لاته (با شیر کامل)|23|50|2.8|4.2|2.7|۱۰۰ میلی‌لیتر
+کاپوچینو (با شیر کامل)|23|45|2.5|4|2.5|۱۰۰ میلی‌لیتر
+نوشابه کولا|23|42|0|10.6|0|۱۰۰ میلی‌لیتر؛ قوطی ≈ ۳۳۰ میلی‌لیتر
+نوشابه رژیمی|23|0|0|0|0|۱۰۰ میلی‌لیتر
+نوشابه میوه‌ای گازدار|23|45|0|11|0|۱۰۰ میلی‌لیتر
+ماءالشعیر|23|30|0.3|7|0|۱۰۰ میلی‌لیتر
+آب پرتقال طبیعی|23|45|0.7|10.4|0.2|۱۰۰ میلی‌لیتر
+آب سیب|23|46|0.1|11|0.1|۱۰۰ میلی‌لیتر
+آب انار|23|54|0.2|13|0.3|۱۰۰ میلی‌لیتر
+آب هویج|23|40|1|9|0.2|۱۰۰ میلی‌لیتر
+آب انگور|23|60|0.4|15|0.1|۱۰۰ میلی‌لیتر
+سکنجبین|23|70|0|18|0|۱۰۰ میلی‌لیتر
+شربت آبلیمو (شیرین)|23|65|0|16|0|۱۰۰ میلی‌لیتر
+شربت خاکشیر|23|45|0.5|11|0.3|۱۰۰ میلی‌لیتر
+نوشیدنی انرژی‌زا|23|45|0|11|0|۱۰۰ میلی‌لیتر
+نوشیدنی ورزشی|23|25|0|6|0|۱۰۰ میلی‌لیتر
+آب نارگیل|23|19|0.7|3.7|0.2|۱۰۰ میلی‌لیتر
+شیر سویا (ساده)|23|33|2.9|1.7|1.8|۱۰۰ میلی‌لیتر
+شیر بادام (بدون شکر)|23|15|0.6|0.3|1.2|۱۰۰ میلی‌لیتر
+شیر جو دوسر|23|45|1|6.5|1.5|۱۰۰ میلی‌لیتر
+مایونز|24|680|1|1|75|هر قاشق غذاخوری ≈ ۱۵ گرم
+مایونز کم‌چرب|24|280|1|12|26|
+کچاپ|24|100|1|25|0.2|
+خردل|24|70|4|6|4|
+سس سزار|24|340|2|4|35|
+سس هزارجزیره|24|390|1|16|36|
+سس باربکیو|24|170|1|40|0.5|
+سس سیر (مایونزی)|24|240|1.5|5|24|
+سس تارتار|24|250|1|8|24|
+سس سویا|24|55|8|5|0.6|
+سس فلفل تند (هات‌سس)|24|12|0.5|2|0.1|
+سس گوجه ایتالیایی|24|55|1.5|10|1|
+سس آلفردو|24|185|3|6|17|
+سس قارچ خامه‌ای|24|100|2|5|8|
+سس پستو|24|460|5|5|47|
+رب گوجه‌فرنگی|24|85|4|18|0.5|هر قاشق غذاخوری ≈ ۱۵ گرم
+رب انار|24|250|1|62|0.5|
+آبغوره|24|20|0.2|5|0|
+آبلیمو|24|22|0.4|7|0.2|
+سرکه|24|20|0|0.9|0|
+سرکه بالزامیک|24|88|0.5|17|0|
+زردچوبه|24|312|9.7|67|3.3|مصرف معمولاً کم‌مقدار
+دارچین|24|247|4|81|1.2|فیبر بالا
+فلفل سیاه|24|251|10|64|3.3|
+زعفران|24|310|11|65|6|مصرف معمولاً کم‌مقدار
+پودر سیر|24|331|17|73|0.7|
+نمک|24|0|0|0|0|
+روغن زیتون|14|884|0|0|100|هر قاشق غذاخوری ≈ ۱۳ گرم
+روغن مایع (آفتابگردان/کانولا/ذرت)|14|884|0|0|100|هر قاشق غذاخوری ≈ ۱۳ گرم
+روغن کنجد|14|884|0|0|100|
+روغن نارگیل|14|862|0|0|100|
+روغن حیوانی (کره مایع/گی)|14|876|0.3|0|99|
+مارگارین|14|717|0.2|0.7|80|
+پیتزا پپرونی|18|270|12|30|12|هر برش ≈ ۱۱۰ گرم
+پیتزا مارگاریتا|18|250|11|30|9.5|هر برش ≈ ۱۱۰ گرم
+همبرگر (ساندویچ کامل)|18|250|13|24|11|
+چیزبرگر|18|270|14|25|13|
+ساندویچ مرغ سوخاری|18|250|12|25|11|
+ساندویچ کوکو|18|220|8|25|10|
+فلافل|18|335|13|32|18|هر عدد ≈ ۲۰ گرم
+شاورما مرغ (گوشت)|18|190|18|5|11|
+دونر کباب (گوشت)|18|225|20|2|15|
+اسپاگتی بولونز|18|160|8|21|5|
+لازانیا|18|165|9|15|8|
+پاستا آلفردو|18|190|6|21|9|
+سوسیس آلمانی (گوشتی)|18|285|12|3|25|هر عدد ≈ ۵۰ گرم
+سوسیس مرغ|18|190|12|6|13|هر عدد ≈ ۵۰ گرم
+کالباس ۹۰٪ گوشت|18|220|14|5|16|هر برش ≈ ۲۰ گرم
+کالباس مرغ|18|165|12|6|10|هر برش ≈ ۲۰ گرم
+ژامبون مرغ|18|105|15|2|4|
+ژامبون گوشت|18|130|17|2|6|
+پپرونی|18|494|23|1.2|44|
+نودل فوری (خشک)|18|450|10|62|19|
+کنسرو لوبیا با سس|18|90|5|16|0.5|
+کنسرو ذرت|18|85|2.5|17|1|
+کنسرو نخود|18|115|6|18|2|
+پفک|19|522|3|60|30|
+پاپ‌کورن (با روغن و نمک)|19|520|9|56|29|
+پروتئین وی (کنسانتره)|25|394|78|7|6|هر اسکوپ ≈ ۳۰ گرم؛ مارک‌ها متفاوت‌اند
+پروتئین وی (ایزوله)|25|377|90|2|1|هر اسکوپ ≈ ۳۰ گرم؛ مارک‌ها متفاوت‌اند
+کازئین|25|367|80|5|3|
+مس گینر|25|379|20|68|3|
+نوار پروتئین|25|370|30|35|12|هر عدد ≈ ۶۰ گرم
+توفو|25|80|8|1.9|4.8|
+تمپه|25|195|19|9|11|
+گوشت سویا (خشک)|25|329|50|30|1|قبل از خیساندن
+سیتان|25|374|75|14|2|
+ژلاتین (پودر)|25|340|85|0|0|
+`.trim();
+
+      // واحدهای شمارشی طبیعی برای غذاهای پرکاربرد
+      const UNIT_META = {
+        'تخم‌مرغ کامل (خام)': { label: 'عدد', weight: 50, min: 1, max: 15, step: 1, defaultCount: 2 },
+        'تخم‌مرغ آب‌پز': { label: 'عدد', weight: 50, min: 1, max: 15, step: 1, defaultCount: 2 },
+        'نیمرو (با روغن)': { label: 'عدد', weight: 60, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'سفیده تخم‌مرغ': { label: 'عدد', weight: 33, min: 1, max: 20, step: 1, defaultCount: 4 },
+        'زرده تخم‌مرغ': { label: 'عدد', weight: 17, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'تخم‌بلدرچین': { label: 'عدد', weight: 9, min: 1, max: 30, step: 1, defaultCount: 5 },
+        'موز': { label: 'عدد', weight: 100, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'سیب': { label: 'عدد', weight: 180, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'گلابی': { label: 'عدد', weight: 160, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'پرتقال': { label: 'عدد', weight: 130, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نارنگی': { label: 'عدد', weight: 90, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'کیوی': { label: 'عدد', weight: 75, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'خیار': { label: 'عدد', weight: 100, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'گوجه‌فرنگی': { label: 'عدد', weight: 120, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'هویج (خام)': { label: 'عدد', weight: 60, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'پیاز': { label: 'عدد', weight: 110, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'سیر': { label: 'حبه', weight: 3, min: 1, max: 12, step: 1, defaultCount: 1 },
+        'سیب‌زمینی (خام)': { label: 'عدد', weight: 150, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'نان تست سفید': { label: 'برش', weight: 30, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'نان تست گندم کامل': { label: 'برش', weight: 30, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'نان لواش': { label: 'برگ', weight: 60, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'نان تافتون': { label: 'عدد', weight: 120, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نان بربری': { label: 'عدد', weight: 275, min: 0.25, max: 4, step: 0.25, defaultCount: 0.5 },
+        'نان سنگک': { label: 'عدد', weight: 350, min: 0.25, max: 4, step: 0.25, defaultCount: 0.5 },
+        'نان همبرگر': { label: 'عدد', weight: 60, min: 1, max: 6, step: 1, defaultCount: 1 },
+        'کباب کوبیده': { label: 'سیخ', weight: 90, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'کتلت (گوشت و سیب‌زمینی)': { label: 'عدد', weight: 50, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'فلافل': { label: 'عدد', weight: 20, min: 1, max: 20, step: 1, defaultCount: 5 },
+        'سوسیس آلمانی (گوشتی)': { label: 'عدد', weight: 50, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'سوسیس مرغ': { label: 'عدد', weight: 50, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'کالباس ۹۰٪ گوشت': { label: 'برش', weight: 20, min: 1, max: 15, step: 1, defaultCount: 3 },
+        'کالباس مرغ': { label: 'برش', weight: 20, min: 1, max: 15, step: 1, defaultCount: 3 },
+        'پنیر ورقه‌ای': { label: 'ورق', weight: 20, min: 1, max: 10, step: 1, defaultCount: 1 },
+        'پنیر سفید ایرانی (فتا)': { label: 'لقمه', weight: 30, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'پیتزا پپرونی': { label: 'برش', weight: 110, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'پیتزا مارگاریتا': { label: 'برش', weight: 110, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'خرما (مضافتی)': { label: 'عدد', weight: 10, min: 1, max: 20, step: 1, defaultCount: 3 },
+        'شکر / قند / نبات': { label: 'حبه', weight: 4, min: 1, max: 20, step: 1, defaultCount: 2 },
+        'گردو': { label: 'مغز', weight: 5, min: 1, max: 20, step: 1, defaultCount: 4 },
+        'بادام': { label: '۱۰ عدد', weight: 12, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'عسل': { label: 'قاشق', weight: 21, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'کره': { label: 'قاشق', weight: 14, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'کره بادام‌زمینی': { label: 'قاشق', weight: 16, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'روغن زیتون': { label: 'قاشق', weight: 13, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'روغن مایع (آفتابگردان/کانولا/ذرت)': { label: 'قاشق', weight: 13, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'مایونز': { label: 'قاشق', weight: 15, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'رب گوجه‌فرنگی': { label: 'قاشق', weight: 15, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'پروتئین وی (کنسانتره)': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'پروتئین وی (ایزوله)': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'کازئین': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'مس گینر': { label: 'اسکوپ', weight: 30, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'نوار پروتئین': { label: 'عدد', weight: 60, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'نسکافه ۳ در ۱ (پودر)': { label: 'ساشه', weight: 18, min: 1, max: 6, step: 1, defaultCount: 1 },
+        'شیر کامل': { label: 'لیوان', weight: 200, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'دوغ ساده': { label: 'لیوان', weight: 250, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نوشابه کولا': { label: 'قوطی', weight: 330, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'چلو (برنج آبکش با کره)': { label: 'پرس', weight: 275, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'ماست کامل (پرچرب)': { label: 'کاسه', weight: 175, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+      };
+
+      const FOOD_DB = RAW_FOODS.split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map((line, index) => {
+          const parts = line.split('|');
+          const name = parts[0] || '';
+          const catId = Number(parts[1]) || 1;
+          const kcal = Number(parts[2]) || 0;
+          const p = Number(parts[3]) || 0;
+          const c = Number(parts[4]) || 0;
+          const f = Number(parts[5]) || 0;
+          const note = parts[6] || '';
+          const isLiquid = catId === 23 || note.includes('میلی‌لیتر');
+          const food = {
+            id: `f_${index}`,
+            name,
+            catId,
+            catName: CATEGORIES[catId] || 'سایر',
+            kcal,
+            p,
+            c,
+            f,
+            note,
+            unitLabel: isLiquid ? 'میلی‌لیتر' : 'گرم',
+            defaultAmt: isLiquid ? 200 : (catId === 14 || catId === 24 || catId === 25 ? 30 : 100),
+            min: 5,
+            max: isLiquid ? 1000 : 800,
+            step: 5,
+            unitMeta: UNIT_META[name] || null,
+          };
+          return food;
+        });
+
+      const STORAGE_KEY_GOALS = 'persian_macro_tracker_goals_v3';
+      const STORAGE_KEY_MEALS = 'persian_macro_tracker_meals_v3';
+      const DEFAULT_GOALS = { kcal: 2500, p: 160, c: 280, f: 75 };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // نادیده گرفتن خطای حافظه
+        }
+      }
+
+      let goals = loadJSON(STORAGE_KEY_GOALS, DEFAULT_GOALS);
+      let loggedMeals = loadJSON(STORAGE_KEY_MEALS, []);
+      if (!Array.isArray(loggedMeals)) loggedMeals = [];
+      let activeCatId = 0;
+      let searchQuery = '';
+      // tray[id] = { mode: 'unit' | 'gram', count: number, grams: number }
+      let tray = {};
+      let goalsExpanded = false;
+
+      // گرفتن عناصر DOM
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      const goalsBody = document.getElementById('goalsBody');
+      const toggleGoalsBtn = document.getElementById('toggleGoalsBtn');
+      const goalSummaryMini = document.getElementById('goalSummaryMini');
+      const goalKcalInput = document.getElementById('goalKcal');
+      const goalProteinInput = document.getElementById('goalProtein');
+      const goalCarbsInput = document.getElementById('goalCarbs');
+      const goalFatInput = document.getElementById('goalFat');
+      const saveGoalsBtn = document.getElementById('saveGoalsBtn');
+      const dashboardCardsEl = document.getElementById('dashboardCards');
+      const categoryPillsEl = document.getElementById('categoryPills');
+      const searchInput = document.getElementById('searchInput');
+      const foodListEl = document.getElementById('foodList');
+      const foodCountBadge = document.getElementById('foodCountBadge');
+      const trayItemsEl = document.getElementById('trayItems');
+      const trayCountBadge = document.getElementById('trayCountBadge');
+      const trayKcalEl = document.getElementById('trayKcal');
+      const trayProteinEl = document.getElementById('trayProtein');
+      const trayCarbsEl = document.getElementById('trayCarbs');
+      const trayFatEl = document.getElementById('trayFat');
+      const addMealBtn = document.getElementById('addMealBtn');
+      const mealLabelSelect = document.getElementById('mealLabelSelect');
+      const mealCustomName = document.getElementById('mealCustomName');
+      const loggedMealsListEl = document.getElementById('loggedMealsList');
+      const loggedMealsCountEl = document.getElementById('loggedMealsCount');
+      const newDayModal = document.getElementById('newDayModal');
+      const newDayBtn = document.getElementById('newDayBtn');
+      const confirmNewDayBtn = document.getElementById('confirmNewDayBtn');
+      const cancelNewDayBtn = document.getElementById('cancelNewDayBtn');
+      const copySummaryBtn = document.getElementById('copySummaryBtn');
+      const manualEntryForm = document.getElementById('manualEntryForm');
+      const manualNameInput = document.getElementById('manualName');
+      const manualKcalInput = document.getElementById('manualKcal');
+      const manualProteinInput = document.getElementById('manualProtein');
+      const manualCarbsInput = document.getElementById('manualCarbs');
+      const manualFatInput = document.getElementById('manualFat');
+
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        if (!toast || !toastText) return;
+        toastText.textContent = message;
+        toast.className = isError
+          ? 'fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border border-rose-400/70 bg-rose-600/95 text-white text-sm font-semibold flex items-center gap-2.5 backdrop-blur-md'
+          : 'fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400/70 bg-emerald-500 text-slate-950 text-sm font-extrabold flex items-center gap-2.5 backdrop-blur-md';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('خلاصه امروز با موفقیت کپی شد.'))
+            .catch(() => execCopyFallback(text));
+        } else {
+          execCopyFallback(text);
+        }
+      }
+
+      function execCopyFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? 'خلاصه امروز با موفقیت کپی شد.' : 'امکان کپی خودکار نبود.', !ok);
+        } catch {
+          showToast('امکان کپی خودکار نبود.', true);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function calcItemMacros(food, amount) {
+        const factor = amount / 100;
+        return {
+          kcal: Math.round(food.kcal * factor),
+          p: Number((food.p * factor).toFixed(1)),
+          c: Number((food.c * factor).toFixed(1)),
+          f: Number((food.f * factor).toFixed(1)),
+        };
+      }
+
+      function getTrayItemGrams(food, entry) {
+        if (!entry) return food.defaultAmt;
+        if (entry.mode === 'unit' && food.unitMeta) {
+          return Number((entry.count * food.unitMeta.weight).toFixed(1));
+        }
+        return entry.grams;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // اهداف روزانه
+      // =========================================================================
+      function renderGoalsUI() {
+        goalKcalInput.value = goals.kcal;
+        goalProteinInput.value = goals.p;
+        goalCarbsInput.value = goals.c;
+        goalFatInput.value = goals.f;
+        goalSummaryMini.textContent = `${goals.kcal} kcal • ${goals.p}g P • ${goals.c}g C • ${goals.f}g F`;
+        goalsBody.classList.toggle('hidden', !goalsExpanded);
+        toggleGoalsBtn.textContent = goalsExpanded ? 'بستن تنظیمات' : 'ویرایش هدف';
+      }
+
+      toggleGoalsBtn.addEventListener('click', () => {
+        goalsExpanded = !goalsExpanded;
+        renderGoalsUI();
+      });
+
+      document.querySelectorAll('.goal-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          goalKcalInput.value = btn.dataset.kcal;
+          goalProteinInput.value = btn.dataset.p;
+          goalCarbsInput.value = btn.dataset.c;
+          goalFatInput.value = btn.dataset.f;
+          document.querySelectorAll('.goal-preset').forEach(b => {
+            b.className = 'goal-preset px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer';
+          });
+          btn.className = 'goal-preset px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer';
+        });
+      });
+
+      saveGoalsBtn.addEventListener('click', () => {
+        const kcal = Math.max(500, Number(goalKcalInput.value) || DEFAULT_GOALS.kcal);
+        const p = Math.max(10, Number(goalProteinInput.value) || DEFAULT_GOALS.p);
+        const c = Math.max(0, Number(goalCarbsInput.value) || 0);
+        const f = Math.max(5, Number(goalFatInput.value) || DEFAULT_GOALS.f);
+        goals = { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+        saveJSON(STORAGE_KEY_GOALS, goals);
+        goalsExpanded = false;
+        renderGoalsUI();
+        renderDashboard();
+        showToast('هدف روزانه ذخیره شد.');
+      });
+
+      // =========================================================================
+      // داشبورد زنده باقیمانده
+      // =========================================================================
+      function getConsumedTotals() {
+        return loggedMeals.reduce(
+          (acc, meal) => {
+            const t = meal && meal.totals ? meal.totals : { kcal: 0, p: 0, c: 0, f: 0 };
+            acc.kcal += Number(t.kcal) || 0;
+            acc.p += Number(t.p) || 0;
+            acc.c += Number(t.c) || 0;
+            acc.f += Number(t.f) || 0;
+            return acc;
+          },
+          { kcal: 0, p: 0, c: 0, f: 0 }
+        );
+      }
+
+      function renderDashboard() {
+        const consumed = getConsumedTotals();
+        const cards = [
+          { label: 'کالری', unit: 'kcal', goal: goals.kcal, used: Math.round(consumed.kcal), accent: 'emerald' },
+          { label: 'پروتئین', unit: 'g', goal: goals.p, used: Number(consumed.p.toFixed(1)), accent: 'emerald' },
+          { label: 'کربوهیدرات', unit: 'g', goal: goals.c, used: Number(consumed.c.toFixed(1)), accent: 'sky' },
+          { label: 'چربی', unit: 'g', goal: goals.f, used: Number(consumed.f.toFixed(1)), accent: 'amber' },
+        ];
+
+        dashboardCardsEl.innerHTML = cards.map(item => {
+          const remainingRaw = Number((item.goal - item.used).toFixed(1));
+          const isOver = remainingRaw < 0;
+          const pct = item.goal > 0 ? Math.min(100, Math.round((item.used / item.goal) * 100)) : 0;
+          const borderClass = isOver ? 'border-rose-500/60' : 'border-slate-800';
+          const remColor = isOver ? 'text-rose-400' : 'text-emerald-400';
+          const barColor = isOver
+            ? 'bg-rose-500'
+            : item.accent === 'sky'
+              ? 'bg-sky-400'
+              : item.accent === 'amber'
+                ? 'bg-amber-400'
+                : 'bg-emerald-500';
+
+          return `
+            <div class="bg-slate-900/95 border ${borderClass} rounded-2xl p-4 sm:p-5 shadow-lg space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-white">${item.label}</span>
+                <span class="text-[11px] font-bold text-slate-400" dir="ltr">${item.used} / ${item.goal} ${item.unit}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden" dir="ltr">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <span class="text-slate-400">${isOver ? 'اضافه مصرف:' : 'باقیمانده:'}</span>
+                <span class="font-black ${remColor}" dir="ltr">${Math.abs(remainingRaw)} ${item.unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // دسته‌بندی‌ها و لیست غذاها
+      // =========================================================================
+      function renderCategoryPills() {
+        const keys = Object.keys(CATEGORIES).map(Number).sort((a, b) => a - b);
+        categoryPillsEl.innerHTML = keys.map(id => {
+          const isActive = id === activeCatId;
+          return `
+            <button type="button" data-cat-id="${id}"
+              class="cat-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                isActive
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+              }">${CATEGORIES[id]}</button>
+          `;
+        }).join('');
+      }
+
+      categoryPillsEl.addEventListener('click', (e) => {
+        const pill = e.target.closest('.cat-pill');
+        if (!pill) return;
+        activeCatId = Number(pill.dataset.catId);
+        renderCategoryPills();
+        renderFoodList();
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        renderFoodList();
+      });
+
+      function renderFoodList() {
+        const filtered = FOOD_DB.filter(food => {
+          const matchCat = activeCatId === 0 || food.catId === activeCatId;
+          if (!matchCat) return false;
+          if (!searchQuery) return true;
+          return (
+            food.name.toLowerCase().includes(searchQuery) ||
+            food.catName.toLowerCase().includes(searchQuery) ||
+            food.note.toLowerCase().includes(searchQuery)
+          );
+        });
+
+        foodCountBadge.textContent = `${filtered.length} مورد`;
+
+        if (filtered.length === 0) {
+          foodListEl.innerHTML = `
+            <div class="sm:col-span-2 bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">
+              موردی با این جست‌وجو پیدا نشد.
+            </div>
+          `;
+          return;
+        }
+
+        foodListEl.innerHTML = filtered.map(food => {
+          const isSelected = Object.prototype.hasOwnProperty.call(tray, food.id);
+          const unitBadge = food.unitMeta
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${food.unitMeta.label}</span>`
+            : '';
+
+          return `
+            <button type="button" data-food-id="${food.id}"
+              class="food-card text-right rounded-2xl p-4 border transition cursor-pointer flex flex-col justify-between gap-3 ${
+                isSelected
+                  ? 'bg-emerald-500/15 border-emerald-500 shadow-md shadow-emerald-500/10'
+                  : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'
+              }">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(food.name)}</div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">${escapeHtml(food.catName)}</span>
+                    ${unitBadge}
+                  </div>
+                </div>
+                <span class="shrink-0 w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black ${
+                  isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                }">${isSelected ? '✓' : '+'}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-bold pt-2.5 border-t border-slate-800/80" dir="ltr">
+                <span class="text-slate-200">${food.kcal} kcal</span>
+                <span class="text-emerald-400">${food.p}P</span>
+                <span class="text-sky-300">${food.c}C</span>
+                <span class="text-amber-300">${food.f}F</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      foodListEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.food-card');
+        if (!card) return;
+        const id = card.dataset.foodId;
+        const food = FOOD_DB.find(f => f.id === id);
+        if (!food) return;
+
+        if (Object.prototype.hasOwnProperty.call(tray, id)) {
+          delete tray[id];
+        } else if (food.unitMeta) {
+          const count = food.unitMeta.defaultCount;
+          tray[id] = {
+            mode: 'unit',
+            count,
+            grams: Number((count * food.unitMeta.weight).toFixed(1)),
+          };
+        } else {
+          tray[id] = {
+            mode: 'gram',
+            count: 1,
+            grams: food.defaultAmt,
+          };
+        }
+        renderFoodList();
+        renderTray();
+      });
+
+      // =========================================================================
+      // سبد وعده در حال ساخت (بدون بازسازی DOM هنگام تایپ یا اسلایدر)
+      // =========================================================================
+      function updateTrayTotalsOnly() {
+        let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
+        Object.keys(tray).forEach(id => {
+          const food = FOOD_DB.find(f => f.id === id);
+          if (!food) return;
+          const grams = getTrayItemGrams(food, tray[id]);
+          const m = calcItemMacros(food, grams);
+          totalKcal += m.kcal;
+          totalP += m.p;
+          totalC += m.c;
+          totalF += m.f;
+        });
+        trayKcalEl.textContent = Math.round(totalKcal);
+        trayProteinEl.textContent = `${Number(totalP.toFixed(1))}g`;
+        trayCarbsEl.textContent = `${Number(totalC.toFixed(1))}g`;
+        trayFatEl.textContent = `${Number(totalF.toFixed(1))}g`;
+      }
+
+      function updateSingleTrayItemDOM(id, syncControls) {
+        const food = FOOD_DB.find(f => f.id === id);
+        const entry = tray[id];
+        if (!food || !entry) return;
+
+        const grams = getTrayItemGrams(food, entry);
+        const m = calcItemMacros(food, grams);
+
+        const macroEl = document.getElementById(`tray-macro-${id}`);
+        if (macroEl) {
+          macroEl.innerHTML = `${m.kcal} kcal • <span class="text-emerald-400">${m.p}P</span> • <span class="text-sky-300">${m.c}C</span> • <span class="text-amber-300">${m.f}F</span>`;
+        }
+
+        const eqEl = document.getElementById(`tray-eq-${id}`);
+        if (eqEl) {
+          eqEl.textContent = entry.mode === 'unit' && food.unitMeta ? `≈ ${grams} ${food.unitLabel}` : '';
+        }
+
+        if (syncControls && syncControls.input) {
+          const inp = document.getElementById(`tray-input-${id}`);
+          if (inp) inp.value = entry.mode === 'unit' ? entry.count : entry.grams;
+        }
+        if (syncControls && syncControls.slider) {
+          const sld = document.getElementById(`tray-slider-${id}`);
+          if (sld) sld.value = entry.mode === 'unit' ? entry.count : entry.grams;
+        }
+
+        updateTrayTotalsOnly();
+      }
+
+      function renderTray() {
+        const ids = Object.keys(tray);
+        trayCountBadge.textContent = `${ids.length} قلم`;
+        addMealBtn.disabled = ids.length === 0;
+
+        if (ids.length === 0) {
+          trayItemsEl.innerHTML = `
+            <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-6 text-center text-slate-400 text-xs leading-relaxed">
+              هنوز غذایی انتخاب نشده است.<br />از لیست سمت راست یک یا چند غذا را لمس کنید.
+            </div>
+          `;
+          trayKcalEl.textContent = '0';
+          trayProteinEl.textContent = '0g';
+          trayCarbsEl.textContent = '0g';
+          trayFatEl.textContent = '0g';
+          return;
+        }
+
+        trayItemsEl.innerHTML = ids.map(id => {
+          const food = FOOD_DB.find(f => f.id === id);
+          if (!food) return '';
+          const entry = tray[id];
+          const isUnitMode = entry.mode === 'unit' && Boolean(food.unitMeta);
+          const grams = getTrayItemGrams(food, entry);
+          const m = calcItemMacros(food, grams);
+
+          const currentVal = isUnitMode ? entry.count : entry.grams;
+          const minVal = isUnitMode ? food.unitMeta.min : food.min;
+          const maxVal = isUnitMode ? food.unitMeta.max : food.max;
+          const stepVal = isUnitMode ? food.unitMeta.step : food.step;
+          const labelText = isUnitMode ? food.unitMeta.label : food.unitLabel;
+
+          const modeToggleHtml = food.unitMeta
+            ? `
+              <div class="inline-flex bg-slate-900 border border-slate-700 rounded-xl p-1 text-[10px] font-bold shrink-0 gap-1">
+                <button type="button" data-mode-id="${id}" data-mode="unit"
+                  class="mode-toggle-btn px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                    isUnitMode ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                  }">${food.unitMeta.label}</button>
+                <button type="button" data-mode-id="${id}" data-mode="gram"
+                  class="mode-toggle-btn px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                    !isUnitMode ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                  }">${food.unitLabel}</button>
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(food.name)}</div>
+                  <div id="tray-macro-${id}" class="text-[11px] text-slate-400" dir="ltr">
+                    ${m.kcal} kcal • <span class="text-emerald-400">${m.p}P</span> • <span class="text-sky-300">${m.c}C</span> • <span class="text-amber-300">${m.f}F</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${modeToggleHtml}
+                  <button type="button" data-remove-tray="${id}" class="remove-tray-btn text-slate-500 hover:text-rose-400 p-1.5 rounded-xl transition cursor-pointer" aria-label="حذف">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-1">
+                <div class="inline-flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden shrink-0">
+                  <button type="button" data-step-id="${id}" data-step-dir="-1"
+                    class="step-qty-btn w-9 h-10 flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-black text-base transition cursor-pointer">−</button>
+                  <input type="number" id="tray-input-${id}" data-amt-input="${id}" min="${minVal}" max="${maxVal}" step="any" value="${currentVal}" dir="ltr"
+                    class="tray-amt-input w-14 bg-transparent py-2 text-xs font-extrabold text-white text-center focus:outline-none" />
+                  <button type="button" data-step-id="${id}" data-step-dir="1"
+                    class="step-qty-btn w-9 h-10 flex items-center justify-center text-emerald-400 hover:bg-slate-800 hover:text-emerald-300 font-black text-base transition cursor-pointer">+</button>
+                </div>
+                <div class="flex flex-col shrink-0 leading-tight min-w-[56px]">
+                  <span class="text-xs font-bold text-slate-300">${labelText}</span>
+                  <span id="tray-eq-${id}" class="text-[10px] text-slate-500 mt-0.5">${isUnitMode ? `≈ ${grams} ${food.unitLabel}` : ''}</span>
+                </div>
+                <input type="range" id="tray-slider-${id}" data-amt-slider="${id}" dir="ltr" min="${minVal}" max="${maxVal}" step="${stepVal}" value="${currentVal}"
+                  class="tray-amt-slider flex-1 min-w-[110px]" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateTrayTotalsOnly();
+      }
+
+      trayItemsEl.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.remove-tray-btn');
+        if (removeBtn) {
+          delete tray[removeBtn.dataset.removeTray];
+          renderFoodList();
+          renderTray();
+          return;
+        }
+
+        const modeBtn = e.target.closest('.mode-toggle-btn');
+        if (modeBtn) {
+          const id = modeBtn.dataset.modeId;
+          const newMode = modeBtn.dataset.mode;
+          const food = FOOD_DB.find(f => f.id === id);
+          const entry = tray[id];
+          if (!food || !entry || !food.unitMeta || entry.mode === newMode) return;
+
+          if (newMode === 'unit') {
+            entry.mode = 'unit';
+            const rawCount = entry.grams / food.unitMeta.weight;
+            entry.count = Math.max(
+              food.unitMeta.min,
+              Number((Math.round(rawCount / food.unitMeta.step) * food.unitMeta.step).toFixed(2)) || food.unitMeta.min
+            );
+            entry.grams = Number((entry.count * food.unitMeta.weight).toFixed(1));
+          } else {
+            entry.mode = 'gram';
+            entry.grams = Math.max(food.min, Math.round(entry.count * food.unitMeta.weight));
+          }
+          renderTray();
+          return;
+        }
+
+        const stepBtn = e.target.closest('.step-qty-btn');
+        if (stepBtn) {
+          const id = stepBtn.dataset.stepId;
+          const dir = Number(stepBtn.dataset.stepDir);
+          const food = FOOD_DB.find(f => f.id === id);
+          const entry = tray[id];
+          if (!food || !entry) return;
+
+          if (entry.mode === 'unit' && food.unitMeta) {
+            const next = Number((entry.count + dir * food.unitMeta.step).toFixed(2));
+            entry.count = Math.min(food.unitMeta.max, Math.max(food.unitMeta.min, next));
+            entry.grams = Number((entry.count * food.unitMeta.weight).toFixed(1));
+          } else {
+            const next = Number((entry.grams + dir * food.step).toFixed(1));
+            entry.grams = Math.min(food.max, Math.max(food.min, next));
+          }
+          updateSingleTrayItemDOM(id, { input: true, slider: true });
+        }
+      });
+
+      trayItemsEl.addEventListener('input', (e) => {
+        const slider = e.target.closest('.tray-amt-slider');
+        const input = e.target.closest('.tray-amt-input');
+        if (slider) {
+          const id = slider.dataset.amtSlider;
+          const food = FOOD_DB.find(f => f.id === id);
+          const entry = tray[id];
+          if (!food || !entry) return;
+          const val = Number(slider.value);
+          if (entry.mode === 'unit' && food.unitMeta) {
+            entry.count = val;
+            entry.grams = Number((val * food.unitMeta.weight).toFixed(1));
+          } else {
+            entry.grams = val;
+          }
+          updateSingleTrayItemDOM(id, { input: true, slider: false });
+        } else if (input) {
+          const id = input.dataset.amtInput;
+          const food = FOOD_DB.find(f => f.id === id);
+          const entry = tray[id];
+          if (!food || !entry) return;
+          const raw = input.value.trim();
+          if (raw === '' || raw === '.' || raw === '0.') return;
+          const val = Number(raw);
+          if (Number.isNaN(val) || val < 0) return;
+
+          if (entry.mode === 'unit' && food.unitMeta) {
+            entry.count = val;
+            entry.grams = Number((val * food.unitMeta.weight).toFixed(1));
+          } else {
+            entry.grams = val;
+          }
+          updateSingleTrayItemDOM(id, { input: false, slider: true });
+        }
+      });
+
+      addMealBtn.addEventListener('click', () => {
+        const ids = Object.keys(tray);
+        if (ids.length === 0) return;
+
+        const baseLabel = mealLabelSelect.value;
+        const custom = mealCustomName.value.trim();
+        const label = custom ? `${baseLabel} — ${custom}` : baseLabel;
+
+        const items = [];
+        let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
+
+        ids.forEach(id => {
+          const food = FOOD_DB.find(f => f.id === id);
+          if (!food) return;
+          const entry = tray[id];
+          const grams = getTrayItemGrams(food, entry);
+          const m = calcItemMacros(food, grams);
+          const displayQty = entry.mode === 'unit' && food.unitMeta
+            ? `${entry.count} ${food.unitMeta.label} (${grams} ${food.unitLabel})`
+            : `${grams} ${food.unitLabel}`;
+          items.push({
+            id: food.id,
+            name: food.name,
+            amount: grams,
+            unitLabel: food.unitLabel,
+            displayQty,
+            macros: m,
+          });
+          totalKcal += m.kcal;
+          totalP += m.p;
+          totalC += m.c;
+          totalF += m.f;
+        });
+
+        loggedMeals.push({
+          mealId: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label,
+          time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+          items,
+          totals: {
+            kcal: Math.round(totalKcal),
+            p: Number(totalP.toFixed(1)),
+            c: Number(totalC.toFixed(1)),
+            f: Number(totalF.toFixed(1)),
+          },
+        });
+
+        saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+        tray = {};
+        mealCustomName.value = '';
+        renderFoodList();
+        renderTray();
+        renderDashboard();
+        renderLoggedMeals();
+        showToast(`وعده «${label}» اضافه شد.`);
+      });
+
+      // ثبت دستی کالری و ماکرو
+      if (manualEntryForm) {
+        manualEntryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const kcal = Math.round(Number(manualKcalInput.value));
+          if (!kcal || kcal <= 0) {
+            showToast('لطفاً مقدار معتبر کالری را وارد کنید.', true);
+            manualKcalInput.focus();
+            return;
+          }
+
+          const name = manualNameInput.value.trim() || 'غذای دستی';
+          const p = Number((Math.max(0, Number(manualProteinInput.value) || 0)).toFixed(1));
+          const c = Number((Math.max(0, Number(manualCarbsInput.value) || 0)).toFixed(1));
+          const f = Number((Math.max(0, Number(manualFatInput.value) || 0)).toFixed(1));
+
+          loggedMeals.push({
+            mealId: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            label: name,
+            isManual: true,
+            time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+            items: [
+              {
+                id: 'manual',
+                name,
+                amount: 1,
+                unitLabel: 'ثبت دستی',
+                displayQty: 'ثبت دستی',
+                macros: { kcal, p, c, f },
+              },
+            ],
+            totals: { kcal, p, c, f },
+          });
+
+          saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+          manualEntryForm.reset();
+          renderDashboard();
+          renderLoggedMeals();
+          showToast('ثبت شد');
+        });
+      }
+
+      // =========================================================================
+      // وعده‌های ثبت‌شده امروز
+      // =========================================================================
+      function renderLoggedMeals() {
+        loggedMealsCountEl.textContent = `${loggedMeals.length} وعده ثبت شده`;
+
+        if (loggedMeals.length === 0) {
+          loggedMealsListEl.innerHTML = `
+            <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">
+              هنوز وعده‌ای برای امروز ثبت نشده است. اولین وعده را از بخش بالا بسازید و اضافه کنید.
+            </div>
+          `;
+          return;
+        }
+
+        loggedMealsListEl.innerHTML = loggedMeals.map(meal => {
+          const itemsHtml = meal.items.map((item, idx) => `
+            <div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs">
+              <div class="min-w-0 leading-relaxed">
+                <span class="font-bold text-slate-200">${escapeHtml(item.name)}</span>
+                <span class="text-slate-400 mr-2">(${escapeHtml(item.displayQty || `${item.amount} ${item.unitLabel}`)})</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-slate-300 font-semibold hidden sm:inline" dir="ltr">${item.macros.kcal} kcal • ${item.macros.p}P</span>
+                <button type="button" data-del-meal="${meal.mealId}" data-del-idx="${idx}"
+                  class="del-item-btn text-slate-500 hover:text-rose-400 p-1.5 rounded-lg transition cursor-pointer" aria-label="حذف آیتم">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <article class="bg-slate-950/85 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">${escapeHtml(meal.label)}</span>
+                  ${meal.isManual ? '<span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">دستی</span>' : ''}
+                  <span class="text-xs text-slate-500">${escapeHtml(meal.time || '')}</span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="text-xs font-extrabold text-slate-200" dir="ltr">
+                    ${meal.totals.kcal} kcal • <span class="text-emerald-400">${meal.totals.p}P</span> • <span class="text-sky-300">${meal.totals.c}C</span> • <span class="text-amber-300">${meal.totals.f}F</span>
+                  </div>
+                  <button type="button" data-del-meal-full="${meal.mealId}"
+                    class="del-meal-btn px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition cursor-pointer">
+                    حذف وعده
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                ${itemsHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      loggedMealsListEl.addEventListener('click', (e) => {
+        const delMealBtn = e.target.closest('.del-meal-btn');
+        if (delMealBtn) {
+          const id = delMealBtn.dataset.delMealFull;
+          loggedMeals = loggedMeals.filter(m => m.mealId !== id);
+          saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+          renderDashboard();
+          renderLoggedMeals();
+          showToast('وعده حذف شد.');
+          return;
+        }
+
+        const delItemBtn = e.target.closest('.del-item-btn');
+        if (delItemBtn) {
+          const mealId = delItemBtn.dataset.delMeal;
+          const idx = Number(delItemBtn.dataset.delIdx);
+          const meal = loggedMeals.find(m => m.mealId === mealId);
+          if (!meal) return;
+          meal.items.splice(idx, 1);
+          if (meal.items.length === 0) {
+            loggedMeals = loggedMeals.filter(m => m.mealId !== mealId);
+          } else {
+            meal.totals = meal.items.reduce(
+              (acc, it) => ({
+                kcal: Math.round(acc.kcal + it.macros.kcal),
+                p: Number((acc.p + it.macros.p).toFixed(1)),
+                c: Number((acc.c + it.macros.c).toFixed(1)),
+                f: Number((acc.f + it.macros.f).toFixed(1)),
+              }),
+              { kcal: 0, p: 0, c: 0, f: 0 }
+            );
+          }
+          saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+          renderDashboard();
+          renderLoggedMeals();
+          showToast('آیتم حذف شد.');
+        }
+      });
+
+      // =========================================================================
+      // مودال «روز جدید»
+      // =========================================================================
+      newDayBtn.addEventListener('click', () => newDayModal.classList.remove('hidden'));
+      cancelNewDayBtn.addEventListener('click', () => newDayModal.classList.add('hidden'));
+      newDayModal.addEventListener('click', (e) => {
+        if (e.target === newDayModal) newDayModal.classList.add('hidden');
+      });
+      confirmNewDayBtn.addEventListener('click', () => {
+        loggedMeals = [];
+        tray = {};
+        saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+        newDayModal.classList.add('hidden');
+        renderFoodList();
+        renderTray();
+        renderDashboard();
+        renderLoggedMeals();
+        showToast('روز جدید شروع شد؛ هدف روزانه شما حفظ گردید.');
+      });
+
+      // =========================================================================
+      // کپی خلاصه امروز
+      // =========================================================================
+      copySummaryBtn.addEventListener('click', () => {
+        const c = getConsumedTotals();
+        const lines = [
+          '📊 خلاصه تغذیه امروز',
+          '━━━━━━━━━━━━━━',
+          `🎯 هدف روزانه: ${goals.kcal} kcal | پروتئین ${goals.p}g | کرب ${goals.c}g | چربی ${goals.f}g`,
+          `✅ مصرف‌شده: ${Math.round(c.kcal)} kcal | پروتئین ${Number(c.p.toFixed(1))}g | کرب ${Number(c.c.toFixed(1))}g | چربی ${Number(c.f.toFixed(1))}g`,
+          `⏳ باقیمانده: ${Math.round(goals.kcal - c.kcal)} kcal | پروتئین ${Number((goals.p - c.p).toFixed(1))}g | کرب ${Number((goals.c - c.c).toFixed(1))}g | چربی ${Number((goals.f - c.f).toFixed(1))}g`,
+          '',
+          '🍽 وعده‌های ثبت‌شده:',
+        ];
+
+        if (loggedMeals.length === 0) {
+          lines.push('• هنوز وعده‌ای ثبت نشده است.');
+        } else {
+          loggedMeals.forEach(m => {
+            lines.push(`\n• ${m.label} (${m.totals.kcal} kcal | ${m.totals.p}P | ${m.totals.c}C | ${m.totals.f}F)`);
+            m.items.forEach(it => {
+              lines.push(`   - ${it.name}: ${it.displayQty || `${it.amount} ${it.unitLabel}`}`);
+            });
+          });
+        }
+
+        copyTextSafe(lines.join('\n'));
+      });
+
+      // اجرای اولیه
+      renderGoalsUI();
+      renderDashboard();
+      renderCategoryPills();
+      renderFoodList();
+      renderTray();
+      renderLoggedMeals();
+    });
+  </script>
+</body>
+</html>
